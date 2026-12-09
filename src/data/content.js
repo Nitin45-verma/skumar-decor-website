@@ -9,6 +9,9 @@ import imgGallery7 from '../assets/gallery/gallery7.webp';
 import imgEntryReal from '../assets/gallery/entry_real_clean.webp';
 import imgLightsReal from '../assets/gallery/lights_real.webp';
 import imgDjReal from '../assets/gallery/dj_real.webp';
+import imgStageDecor from '../assets/gallery/stage_decoration.webp';
+import imgTapanEntry from '../assets/gallery/tapan_entry.webp';
+import videoTapanEntry from '../assets/gallery/tapan entry video.mp4';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const businessInfo = {
@@ -145,7 +148,8 @@ export const galleryCategories = [
   "Stage",
   "DJ",
   "Bride Entry",
-  "Tent"
+  "Tent",
+  "Videos"
 ];
 
 export const galleryItems = [
@@ -204,6 +208,29 @@ export const galleryItems = [
     category: "Lighting",
     image: imgGallery7,
     desc: "सुनहरी वार्म स्ट्रिंग लाइट्स और ब्लू LED से जगमगाती इमारत — शादी और उत्सव के लिए शानदार लाइटिंग।"
+  },
+  {
+    id: 9,
+    title: "Royal Crystal Chandelier & Floral Stage",
+    category: "Stage",
+    image: imgStageDecor,
+    desc: "पर्पल व क्रीम कर्टेन, 4 सुनहरे क्रिस्टल झूमर, फूलों के आर्च और रॉयल सिल्वर सोफे से सजा भव्य स्टेज सेटअप।"
+  },
+  {
+    id: 10,
+    title: "LED Floral Glass Walkway (Tapan Entry)",
+    category: "Bride Entry",
+    image: imgTapanEntry,
+    desc: "ताजे फूलों से सजे इल्यूमिनेटेड ग्लास वॉकवे और गोल्डन ग्लोब लैंप स्टैंड के साथ रॉयल ब्राइड व ग्रूम एंट्री सेटअप।"
+  },
+  {
+    id: 11,
+    title: "Royal Floral Walkway Entry Video",
+    category: "Bride Entry",
+    type: "video",
+    video: videoTapanEntry,
+    poster: imgTapanEntry,
+    desc: "एल.ई.डी. फ्लावर ग्लास वॉकवे और ग्लोब लाइट्स के साथ भव्य एंट्री डेकोरेशन का लाइव वीडियो।"
   }
 ];
 

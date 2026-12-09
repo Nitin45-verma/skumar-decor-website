@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ZoomIn, Phone, Layers, LayoutGrid, Sparkles, ChevronDown } from 'lucide-react';
+import { X, ZoomIn, Phone, Layers, LayoutGrid, Sparkles, ChevronDown, Play, Film } from 'lucide-react';
 import { galleryCategories, galleryItems, businessInfo } from '../data/content';
 import ScrollStack, { ScrollStackItem } from './ScrollStack';
 import './ScrollStack.css';
@@ -27,12 +27,18 @@ const Gallery = () => {
   }, [selectedImage]);
 
   const uniqueItems = Array.from(
-    new Map(galleryItems.map(item => [item.image, item])).values()
+    new Map(galleryItems.map(item => [item.video || item.image, item])).values()
   );
 
   const filteredItems = activeCategory === 'All'
     ? uniqueItems
-    : uniqueItems.filter(item => item.category.toLowerCase() === activeCategory.toLowerCase());
+    : activeCategory === 'Videos'
+      ? uniqueItems.filter(item => item.type === 'video')
+      : uniqueItems.filter(item => item.category.toLowerCase() === activeCategory.toLowerCase());
+
+  const trailImages = Array.from(
+    new Set(filteredItems.map(item => item.image || item.poster).filter(Boolean))
+  );
 
   const handleCardMouseMove = (e) => {
     const card = e.currentTarget;
@@ -222,12 +228,35 @@ const Gallery = () => {
                   data-cursor="view"
                   className="group relative rounded-2xl overflow-hidden border border-amber-500/20 hover:border-amber-400/60 bg-purple-900 cursor-pointer h-72 sm:h-80 transition-all duration-300 glass-card-hover card-spotlight"
                 >
-                  <ImageReveal
-                    src={item.image}
-                    alt={`${item.title} - S.Kumar Light Decoration`}
-                    imgClassName="h-72 sm:h-80 object-cover group-hover:scale-[1.06] transition-transform duration-700 brightness-95 group-hover:brightness-100"
-                    data-cursor="view"
-                  />
+                  {item.type === 'video' ? (
+                    <>
+                      <video
+                        src={`${item.video}#t=0.001`}
+                        poster={item.poster}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-72 sm:h-80 object-cover group-hover:scale-[1.06] transition-transform duration-700 brightness-90 group-hover:brightness-100 pointer-events-none"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+                        <div className="w-14 h-14 rounded-full bg-gold-gradient border border-amber-300 flex items-center justify-center text-purple-950 group-hover:scale-110 transition-transform shadow-gold-glow">
+                          <Play className="w-6 h-6 translate-x-0.5 fill-purple-950 text-purple-950" />
+                        </div>
+                      </div>
+                      <div className="absolute top-4 right-4 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-purple-950 text-[11px] font-bold uppercase tracking-wider font-sans shadow-md">
+                        <Film className="w-3 h-3" />
+                        <span>Video</span>
+                      </div>
+                    </>
+                  ) : (
+                    <ImageReveal
+                      src={item.image}
+                      alt={`${item.title} - S.Kumar Light Decoration`}
+                      imgClassName="h-72 sm:h-80 object-cover group-hover:scale-[1.06] transition-transform duration-700 brightness-95 group-hover:brightness-100"
+                      data-cursor="view"
+                    />
+                  )}
 
                   <div className="absolute inset-0 bg-gradient-to-t from-purple-950 via-purple-950/40 to-transparent opacity-90 group-hover:opacity-95 transition-opacity" />
 
@@ -271,11 +300,30 @@ const Gallery = () => {
               {filteredItems.map((item, idx) => (
                 <ScrollStackItem key={item.id || idx}>
                   <div className="w-full h-full relative rounded-2xl overflow-hidden border border-amber-400/30 group bg-purple-950 glass-card" data-cursor="view">
-                    <img
-                      src={item.image}
-                      alt={`${item.title} - S.Kumar Light Decoration`}
-                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
-                    />
+                    {item.type === 'video' ? (
+                      <>
+                        <video
+                          src={`${item.video}#t=0.001`}
+                          poster={item.poster}
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 pointer-events-none"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+                          <div className="w-16 h-16 rounded-full bg-gold-gradient border border-amber-300 flex items-center justify-center text-purple-950 group-hover:scale-110 transition-transform shadow-gold-glow">
+                            <Play className="w-7 h-7 translate-x-0.5 fill-purple-950 text-purple-950" />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={item.image}
+                        alt={`${item.title} - S.Kumar Light Decoration`}
+                        className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
+                      />
+                    )}
 
                     <div className="absolute inset-0 bg-gradient-to-t from-purple-950 via-purple-950/50 to-transparent opacity-95" />
 
@@ -308,8 +356,17 @@ const Gallery = () => {
                           className="shimmer-btn gap-2 px-5 py-2.5 rounded-full border border-amber-400/40 bg-amber-500/15 text-amber-300 hover:bg-amber-400 hover:text-purple-950 font-semibold text-xs font-sans shadow-gold-glow"
                           data-cursor="link"
                         >
-                          <ZoomIn className="w-4 h-4 text-amber-300" />
-                          <span>View Full Photo</span>
+                          {item.type === 'video' ? (
+                            <>
+                              <Play className="w-4 h-4 text-amber-300" />
+                              <span>Watch Full Video</span>
+                            </>
+                          ) : (
+                            <>
+                              <ZoomIn className="w-4 h-4 text-amber-300" />
+                              <span>View Full Photo</span>
+                            </>
+                          )}
                         </MagneticButton>
                         <a
                           href={`tel:${businessInfo.phone}`}
@@ -373,7 +430,7 @@ const Gallery = () => {
               <React.Suspense fallback={null}>
                 <ImageTrail
                   key={`trail-${trailVariant}-${activeCategory}`}
-                  items={filteredItems.map((item) => item.image)}
+                  items={trailImages}
                   variant={trailVariant}
                 />
               </React.Suspense>
@@ -409,13 +466,24 @@ const Gallery = () => {
                 </button>
 
                 <div className="md:w-3/5 relative bg-black flex items-center justify-center overflow-hidden min-h-[300px] md:min-h-[450px]">
-                  <img
-                    src={selectedImage.image}
-                    alt={selectedImage.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-purple-950/90 text-amber-300 text-xs font-bold uppercase font-sans border border-amber-400/40">
-                    {selectedImage.category}
+                  {selectedImage.type === 'video' ? (
+                    <video
+                      src={selectedImage.video}
+                      poster={selectedImage.poster}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="w-full h-full max-h-[70vh] object-contain"
+                    />
+                  ) : (
+                    <img
+                      src={selectedImage.image}
+                      alt={selectedImage.title}
+                      className="w-full h-full max-h-[75vh] object-contain"
+                    />
+                  )}
+                  <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-purple-950/90 text-amber-300 text-xs font-bold uppercase font-sans border border-amber-400/40 pointer-events-none">
+                    {selectedImage.type === 'video' ? `${selectedImage.category} • Video` : selectedImage.category}
                   </div>
                 </div>
 
@@ -446,7 +514,11 @@ const Gallery = () => {
                       data-cursor="link"
                       className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow-md"
                     >
-                      <span>Inquire This Photo on WhatsApp</span>
+                      <span>
+                        {selectedImage.type === 'video'
+                          ? 'Inquire This Video on WhatsApp'
+                          : 'Inquire This Photo on WhatsApp'}
+                      </span>
                     </a>
 
                     <a
