@@ -1,13 +1,13 @@
 import React from 'react';
 import logoImg from '../assets/logo.webp';
 
-const Logo = ({ className = "", size = "normal", showText = false }) => {
+const Logo = ({ className = "", size = "normal", showText = false, loading = "eager" }) => {
   const sizeClasses = {
-    small: { class: "h-8 w-auto object-contain", width: 120, height: 32 },
-    normal: { class: "h-[42px] max-h-[44px] w-auto object-contain", width: 165, height: 44 },
-    large: { class: "h-16 w-auto object-contain", width: 240, height: 64 },
-    hero: { class: "h-[160px] w-[260px] max-h-[160px] max-w-[260px] object-contain", width: 260, height: 160 },
-    splash: { class: "h-24 w-auto object-contain", width: 200, height: 96 }
+    small: { class: "h-8 w-auto object-contain", width: 48, height: 32 },
+    normal: { class: "h-[42px] max-h-[44px] w-auto object-contain", width: 66, height: 44 },
+    large: { class: "h-16 w-auto object-contain", width: 96, height: 64 },
+    hero: { class: "h-[160px] w-[240px] max-h-[160px] max-w-[240px] object-contain", width: 240, height: 160 },
+    splash: { class: "h-24 w-auto object-contain", width: 144, height: 96 }
   };
 
   const currentSize = sizeClasses[size] || sizeClasses.normal;
@@ -19,7 +19,7 @@ const Logo = ({ className = "", size = "normal", showText = false }) => {
         alt="S.KUMAR Light and Flower Decoration Logo"
         width={currentSize.width}
         height={currentSize.height}
-        loading="eager"
+        loading={loading}
         decoding="async"
         className={`${currentSize.class} transition-transform duration-300 group-hover:scale-[1.02]`}
       />

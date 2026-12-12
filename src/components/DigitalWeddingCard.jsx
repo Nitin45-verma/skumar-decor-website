@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Smartphone, Heart, Image as ImageIcon, Clock, MapPin, Share2, ArrowRight, CheckCircle2, Send, Sparkles } from 'lucide-react';
 import MagneticButton from './MagneticButton';
-import ReflectiveCard from './ReflectiveCard';
+
+const ReflectiveCard = lazy(() => import('./ReflectiveCard'));
 
 const features = [
   {
@@ -43,9 +44,8 @@ const features = [
   }
 ];
 
-const DigitalWeddingCard = () => {
+const WeddingCountdown = memo(() => {
   const [timeLeft, setTimeLeft] = useState({ days: 24, hours: 14, mins: 22, secs: 36 });
-  const [cardStyle, setCardStyle] = useState('phone');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -56,6 +56,31 @@ const DigitalWeddingCard = () => {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  return (
+    <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-xs">
+      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
+        <div className="font-bold text-amber-300">{timeLeft.days}</div>
+        <div className="text-[7px] text-slate-400 font-sans">DAYS</div>
+      </div>
+      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
+        <div className="font-bold text-amber-300">{timeLeft.hours}</div>
+        <div className="text-[7px] text-slate-400 font-sans">HRS</div>
+      </div>
+      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
+        <div className="font-bold text-amber-300">{timeLeft.mins}</div>
+        <div className="text-[7px] text-slate-400 font-sans">MINS</div>
+      </div>
+      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
+        <div className="font-bold text-amber-300">{timeLeft.secs}</div>
+        <div className="text-[7px] text-slate-400 font-sans">SECS</div>
+      </div>
+    </div>
+  );
+});
+
+const DigitalWeddingCard = () => {
+  const [cardStyle, setCardStyle] = useState('phone');
 
   return (
     <section id="digital-card" className="py-24 sm:py-32 bg-purple-950 text-slate-100 relative overflow-hidden bg-light-glow">
@@ -121,21 +146,23 @@ const DigitalWeddingCard = () => {
                 transition={{ duration: 0.4 }}
                 className="w-full flex justify-center"
               >
-                <ReflectiveCard
-                  overlayColor="rgba(13, 5, 24, 0.45)"
-                  blurStrength={10}
-                  glassDistortion={15}
-                  metalness={0.8}
-                  roughness={0.5}
-                  displacementStrength={25}
-                  noiseScale={1.5}
-                  specularConstant={2.0}
-                  grayscale={0.5}
-                  color="#ffffff"
-                  name="ROHAN & ANANYA"
-                  role="ROYAL WEDDING VIP ACCESS"
-                  cardId="SKUMAR-2026-JAIPUR"
-                />
+                <Suspense fallback={<div className="w-[320px] h-[480px] rounded-3xl glass-card animate-pulse" />}>
+                  <ReflectiveCard
+                    overlayColor="rgba(13, 5, 24, 0.45)"
+                    blurStrength={10}
+                    glassDistortion={15}
+                    metalness={0.8}
+                    roughness={0.5}
+                    displacementStrength={25}
+                    noiseScale={1.5}
+                    specularConstant={2.0}
+                    grayscale={0.5}
+                    color="#ffffff"
+                    name="ROHAN & ANANYA"
+                    role="ROYAL WEDDING VIP ACCESS"
+                    cardId="SKUMAR-2026-JAIPUR"
+                  />
+                </Suspense>
               </motion.div>
             ) : (
               <div className="relative w-full max-w-[320px] sm:max-w-[350px] rounded-[52px] p-3.5 bg-gradient-to-b from-[#322c42] via-[#1a1528] to-[#282136] border-[6px] border-[#443c59] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(212,175,55,0.25)] select-none">
@@ -195,24 +222,7 @@ const DigitalWeddingCard = () => {
                     <div className="text-[10px] text-amber-300 uppercase tracking-wider font-bold mb-1.5 font-sans">
                       ⏳ WEDDING COUNTDOWN
                     </div>
-                    <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-xs">
-                      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
-                        <div className="font-bold text-amber-300">{timeLeft.days}</div>
-                        <div className="text-[7px] text-slate-400 font-sans">DAYS</div>
-                      </div>
-                      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
-                        <div className="font-bold text-amber-300">{timeLeft.hours}</div>
-                        <div className="text-[7px] text-slate-400 font-sans">HRS</div>
-                      </div>
-                      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
-                        <div className="font-bold text-amber-300">{timeLeft.mins}</div>
-                        <div className="text-[7px] text-slate-400 font-sans">MINS</div>
-                      </div>
-                      <div className="bg-purple-950 p-1.5 rounded-lg border border-amber-500/20">
-                        <div className="font-bold text-amber-300">{timeLeft.secs}</div>
-                        <div className="text-[7px] text-slate-400 font-sans">SECS</div>
-                      </div>
-                    </div>
+                    <WeddingCountdown />
                   </div>
 
                   {/* Share Action Buttons */}

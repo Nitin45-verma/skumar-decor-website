@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Star, Phone, Image as ImageIcon } from 'lucide-react';
 import { businessInfo } from '../data/content';
 import MagneticButton from './MagneticButton';
-import logoImg from '../assets/logo.webp';
+import { useIsMobile, useMediaQuery } from '../hooks/useIsMobile';
 
 const MagicRings = React.lazy(() => import('./MagicRings'));
 const Lightfall = React.lazy(() => import('./Lightfall'));
@@ -23,14 +23,8 @@ const sparklingParticles = [
 ];
 
 const Hero = () => {
-  const [isMobile, setIsMobile] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false);
 
   return (
     <section
@@ -42,8 +36,8 @@ const Hero = () => {
         <img
           src="/hero_bg.webp"
           alt="S.Kumar Light and Flower Decoration Background"
-          width={1200}
-          height={675}
+          width={1000}
+          height={562}
           loading="eager"
           fetchPriority="high"
           decoding="sync"
@@ -51,7 +45,7 @@ const Hero = () => {
         />
 
         {/* Desktop WebGL Shaders (Lazy loaded, non-blocking for LCP) */}
-        {!isMobile && (
+        {!isMobile && !prefersReducedMotion && (
           <React.Suspense fallback={null}>
             {/* Animated Lightfall Falling Streaks Background Layer */}
             <div className="absolute inset-0 opacity-75 mix-blend-screen pointer-events-none">
@@ -148,8 +142,8 @@ const Hero = () => {
           <img
             src="/logo.webp"
             alt="S.KUMAR Light and Flower Decoration Grand Royal Logo"
-            width={440}
-            height={200}
+            width={400}
+            height={266}
             loading="eager"
             fetchPriority="high"
             decoding="sync"

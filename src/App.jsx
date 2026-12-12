@@ -3,8 +3,9 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-// Desktop-only interactive cursors dynamic import
-const GhostCursor = lazy(() => import('./components/GhostCursor'));
+import { useMediaQuery } from './hooks/useIsMobile';
+
+// Desktop-only interactive cursor dynamic import (single WebGL layer to prevent dual-GPU contention)
 const SplashCursor = lazy(() => import('./components/SplashCursor'));
 
 // Below-the-fold components code-split for minimal initial bundle size
@@ -21,59 +22,45 @@ const Footer = lazy(() => import('./components/Footer'));
 const FloatingButtons = lazy(() => import('./components/FloatingButtons'));
 
 function App() {
-  const [isPointerFine, setIsPointerFine] = React.useState(false);
+  const isPointerFine = useMediaQuery('(pointer: fine)', false);
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const enableInteractiveEffects = isPointerFine && !prefersReducedMotion;
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(pointer: fine)');
-    const updatePointerFine = () => setIsPointerFine(mediaQuery.matches);
-    
-    updatePointerFine();
-    mediaQuery.addEventListener('change', updatePointerFine);
+    if (!enableInteractiveEffects) return;
 
-    if (!mediaQuery.matches) {
-      return () => mediaQuery.removeEventListener('change', updatePointerFine);
-    }
+    // Disable CSS scroll-smooth while Lenis controls scroll to avoid competing scroll animations
+    const htmlEl = document.documentElement;
+    const prevScrollBehavior = htmlEl.style.scrollBehavior;
+    htmlEl.style.scrollBehavior = 'auto';
 
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       smoothTouch: false,
     });
 
+    let rafId = 0;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
-      mediaQuery.removeEventListener('change', updatePointerFine);
+      cancelAnimationFrame(rafId);
       lenis.destroy();
+      htmlEl.style.scrollBehavior = prevScrollBehavior;
     };
-  }, []);
+  }, [enableInteractiveEffects]);
 
   return (
     <div className="min-h-screen bg-purple-950 text-slate-100 font-sans selection:bg-amber-400 selection:text-purple-950 relative overflow-x-hidden w-full max-w-full">
-      {/* Desktop Only Interactive Cursors & WebGL Effects */}
-      {isPointerFine && (
+      {/* Desktop Only Interactive Fluid Cursor (Single WebGL Context) */}
+      {enableInteractiveEffects && (
         <Suspense fallback={null}>
-          <div className="fixed inset-0 pointer-events-none z-10">
-            <GhostCursor
-              color="#f5c451"
-              brightness={1.15}
-              edgeIntensity={0}
-              trailLength={50}
-              inertia={0.5}
-              grainIntensity={0.04}
-              bloomStrength={0.12}
-              bloomRadius={1.0}
-              bloomThreshold={0.025}
-              mixBlendMode="screen"
-              zIndex={10}
-            />
-          </div>
           <SplashCursor
             SIM_RESOLUTION={64}
             DYE_RESOLUTION={512}

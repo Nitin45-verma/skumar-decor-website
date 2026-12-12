@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Clock, Percent, Award, Trophy, Crown, Check } from 'lucide-react';
+import { useIsMobile, useMediaQuery } from '../hooks/useIsMobile';
 const Waves = React.lazy(() => import('./Waves'));
 
 const whyUsCards = [
@@ -49,19 +50,13 @@ const whyUsCards = [
 ];
 
 const WhyUs = () => {
-  const [isMobile, setIsMobile] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false);
 
   return (
     <section id="why-us" className="py-24 sm:py-32 bg-purple-950 text-slate-100 relative overflow-hidden bg-light-glow">
       {/* Interactive Wave Animation Background (Desktop only) */}
-      {!isMobile && (
+      {!isMobile && !prefersReducedMotion && (
         <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
           <React.Suspense fallback={null}>
             <Waves

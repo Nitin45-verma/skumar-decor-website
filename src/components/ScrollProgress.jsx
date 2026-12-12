@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 
@@ -12,27 +12,55 @@ const ScrollProgress = () => {
 
   const [scrollPercent, setScrollPercent] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
+  const lastPercentRef = useRef(0);
+  const lastVisibleRef = useRef(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const currentProgress = Math.round((window.scrollY / totalHeight) * 100);
-        setScrollPercent(Math.min(100, Math.max(0, currentProgress)));
-        setIsVisible(window.scrollY > 300);
-      }
+    let totalHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let rafId = 0;
+
+    const updateTotalHeight = () => {
+      totalHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
 
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY;
+        const nextPercent = Math.min(100, Math.max(0, Math.round((y / totalHeight) * 100)));
+        const nextVisible = y > 300;
+
+        if (nextPercent !== lastPercentRef.current) {
+          lastPercentRef.current = nextPercent;
+          setScrollPercent(nextPercent);
+        }
+        if (nextVisible !== lastVisibleRef.current) {
+          lastVisibleRef.current = nextVisible;
+          setIsVisible(nextVisible);
+        }
+      });
+    };
+
+    const ro = new ResizeObserver(updateTotalHeight);
+    ro.observe(document.body);
+    window.addEventListener('resize', updateTotalHeight, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', updateTotalHeight);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
-  const scrollToTop = () => {
+  const scrollToTop = useCallback(() => {
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
     });
-  };
+  }, []);
 
   return (
     <>

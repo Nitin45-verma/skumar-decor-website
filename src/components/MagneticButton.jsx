@@ -1,41 +1,55 @@
-import React, { useRef } from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
+
+const springConfig = { stiffness: 150, damping: 15 };
 
 const MagneticButton = ({ children, className = '', onClick, href, ...props }) => {
   const ref = useRef(null);
+  const rafRef = useRef(0);
 
   // Motion values for magnetic displacement
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
   // Spring animation physics
-  const springConfig = { stiffness: 150, damping: 15 };
   const springX = useSpring(x, springConfig);
   const springY = useSpring(y, springConfig);
 
-  const handleMouseMove = (e) => {
-    if (!ref.current) return;
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
-    const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
+  const handleMouseMove = useCallback((e) => {
+    const el = ref.current;
+    if (!el) return;
+    const { clientX, clientY } = e;
 
-    const distanceX = e.clientX - centerX;
-    const distanceY = e.clientY - centerY;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
 
-    // Calculate displacement (max 12px offset in any direction)
-    const maxOffset = 12;
-    const offsetX = Math.max(-maxOffset, Math.min(maxOffset, distanceX * 0.35));
-    const offsetY = Math.max(-maxOffset, Math.min(maxOffset, distanceY * 0.35));
+      const distanceX = clientX - centerX;
+      const distanceY = clientY - centerY;
 
-    x.set(offsetX);
-    y.set(offsetY);
-  };
+      // Calculate displacement (max 12px offset in any direction)
+      const maxOffset = 12;
+      const offsetX = Math.max(-maxOffset, Math.min(maxOffset, distanceX * 0.35));
+      const offsetY = Math.max(-maxOffset, Math.min(maxOffset, distanceY * 0.35));
 
-  const handleMouseLeave = () => {
+      x.set(offsetX);
+      y.set(offsetY);
+    });
+  }, [x, y]);
+
+  const handleMouseLeave = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     x.set(0);
     y.set(0);
-  };
+  }, [x, y]);
 
   const Component = href ? motion.a : motion.button;
 

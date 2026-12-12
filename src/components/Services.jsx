@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Lightbulb, Flower2, Sparkles, Music, Crown, Tent, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { services, businessInfo } from '../data/content';
@@ -7,14 +7,20 @@ import MagneticButton from './MagneticButton';
 const iconMap = { Lightbulb, Flower2, Sparkles, Music, Crown, Tent };
 
 const Services = () => {
-  const handleMouseMove = (e) => {
+  const rafRef = useRef(0);
+
+  const handleMouseMove = useCallback((e) => {
     const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    card.style.setProperty('--mouse-x', `${x}%`);
-    card.style.setProperty('--mouse-y', `${y}%`);
-  };
+    const { clientX, clientY } = e;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--mouse-x', `${x}%`);
+      card.style.setProperty('--mouse-y', `${y}%`);
+    });
+  }, []);
 
   return (
     <section id="services" className="py-24 sm:py-32 bg-purple-950 text-slate-100 relative overflow-hidden bg-light-glow">
@@ -63,8 +69,8 @@ const Services = () => {
                     <img
                       src={service.image}
                       alt={`${service.title} - S.Kumar Light Decoration Sanganer Jaipur`}
-                      width={600}
-                      height={400}
+                      width={900}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-64 object-cover group-hover:scale-[1.06] transition-transform duration-700 brightness-95 group-hover:brightness-100"

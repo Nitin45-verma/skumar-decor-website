@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Phone, MapPin, ChevronRight } from 'lucide-react';
 import { businessInfo, services } from '../data/content';
 import Logo from './Logo';
@@ -11,7 +11,7 @@ const Footer = () => {
 
           {/* Col 1: Brand Info */}
           <div className="lg:col-span-5 space-y-4">
-            <Logo size="large" showText={true} />
+            <Logo size="large" showText={true} loading="lazy" />
 
             <p className="text-body-sm font-hindi text-amber-200/90 leading-relaxed max-w-md italic">
               "{businessInfo.taglineHindi}"

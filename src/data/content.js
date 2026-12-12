@@ -3,7 +3,6 @@ import imgBanner from '../assets/banner.webp';
 import imgGallery1 from '../assets/gallery/gallery1.webp';
 import imgGallery2 from '../assets/gallery/gallery2.webp';
 import imgGallery3 from '../assets/gallery/gallery3.webp';
-import imgGallery4 from '../assets/gallery/gallery4.webp';
 import imgGallery5 from '../assets/gallery/gallery5.webp';
 import imgGallery7 from '../assets/gallery/gallery7.webp';
 import imgEntryReal from '../assets/gallery/entry_real_clean.webp';

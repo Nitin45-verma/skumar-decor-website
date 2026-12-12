@@ -1,32 +1,43 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { MapPin, CheckCircle2, Star } from 'lucide-react';
 import { businessInfo } from '../data/content';
+import { useIsMobile, useMediaQuery } from '../hooks/useIsMobile';
 const Ballpit = React.lazy(() => import('./Ballpit'));
 
-const Counter = ({ target, suffix }) => {
+const Counter = memo(({ target, suffix }) => {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
+  const lastValueRef = useRef(0);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
 
   useEffect(() => {
     if (!isInView) return;
 
-    let start = 0;
-    const duration = 2000;
-    const increment = target / (duration / 16);
+    const duration = 1800;
+    let startTime = 0;
+    let rafId = 0;
 
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
+    const step = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min(1, (timestamp - startTime) / duration);
+      const nextValue = Math.floor(progress * target);
+
+      if (nextValue !== lastValueRef.current) {
+        lastValueRef.current = nextValue;
+        setCount(nextValue);
       }
-    }, 16);
 
-    return () => clearInterval(timer);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else if (lastValueRef.current !== target) {
+        lastValueRef.current = target;
+        setCount(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
   }, [isInView, target]);
 
   return (
@@ -34,22 +45,16 @@ const Counter = ({ target, suffix }) => {
       {count}{suffix}
     </span>
   );
-};
+});
 
 const About = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false);
 
   return (
     <section id="about" className="py-24 sm:py-32 bg-purple-950 text-slate-100 relative overflow-hidden">
       {/* Interactive 3D Ballpit Physics Layer (Desktop only to maximize mobile Lighthouse score) */}
-      {!isMobile && (
+      {!isMobile && !prefersReducedMotion && (
         <div className="absolute inset-0 z-0 opacity-30 pointer-events-none lg:pointer-events-auto">
           <React.Suspense fallback={null}>
             <Ballpit
@@ -127,8 +132,8 @@ const About = () => {
               <img
                 src={businessInfo.aboutImage}
                 alt="S.Kumar Light and Flower Decoration Jaipur Official Banner"
-                width={1200}
-                height={800}
+                width={1000}
+                height={500}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"

@@ -24,6 +24,7 @@ const Navbar = () => {
   useEffect(() => {
     let ticking = false;
     let cachedOffsets = [];
+    let resizeRaf = 0;
 
     const updateSectionOffsets = () => {
       const sections = navLinks.map(link => link.href.substring(1));
@@ -38,18 +39,26 @@ const Navbar = () => {
         .filter(Boolean);
     };
 
+    const scheduleOffsetUpdate = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(updateSectionOffsets);
+    };
+
     updateSectionOffsets();
-    window.addEventListener('resize', updateSectionOffsets);
+    const bodyObserver = new ResizeObserver(scheduleOffsetUpdate);
+    bodyObserver.observe(document.body);
+    window.addEventListener('resize', scheduleOffsetUpdate, { passive: true });
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 30);
+          const scrolled = window.scrollY > 30;
+          setIsScrolled(prev => (prev !== scrolled ? scrolled : prev));
 
           const scrollPos = window.scrollY + 200;
           for (const sec of cachedOffsets) {
             if (scrollPos >= sec.top && scrollPos < sec.top + sec.height) {
-              setActiveSection(sec.id);
+              setActiveSection(prev => (prev !== sec.id ? sec.id : prev));
               break;
             }
           }
@@ -61,8 +70,10 @@ const Navbar = () => {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      bodyObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', updateSectionOffsets);
+      window.removeEventListener('resize', scheduleOffsetUpdate);
     };
   }, []);
 

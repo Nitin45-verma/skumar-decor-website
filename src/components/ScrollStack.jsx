@@ -80,7 +80,10 @@ const ScrollStack = ({
 
         if (hasChanged) {
           card.style.transform = `scale(${newTransform.scale}) rotate(${newTransform.rotation}deg)`;
-          card.style.filter = `blur(${newTransform.blur}px) brightness(${newTransform.brightness})`;
+          card.style.filter =
+            newTransform.blur > 0 || newTransform.brightness < 1
+              ? `blur(${newTransform.blur}px) brightness(${newTransform.brightness})`
+              : '';
           lastTransformsRef.current.set(i, newTransform);
         }
 
@@ -109,7 +112,11 @@ const ScrollStack = ({
   ]);
 
   const handleScroll = useCallback(() => {
-    updateCardTransforms();
+    if (animationFrameRef.current) return;
+    animationFrameRef.current = requestAnimationFrame(() => {
+      animationFrameRef.current = null;
+      updateCardTransforms();
+    });
   }, [updateCardTransforms]);
 
   const setupLenis = useCallback(() => {
@@ -148,7 +155,7 @@ const ScrollStack = ({
           card.style.marginBottom = `${itemDistance}px`;
         }
       }
-      card.style.willChange = 'transform, filter';
+      card.style.willChange = 'transform';
       card.style.transformOrigin = 'top center';
       card.style.backfaceVisibility = 'hidden';
     });

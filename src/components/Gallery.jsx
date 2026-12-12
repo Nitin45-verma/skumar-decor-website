@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ZoomIn, Phone, Layers, LayoutGrid, Sparkles, ChevronDown, Play, Film } from 'lucide-react';
 import { galleryCategories, galleryItems, businessInfo } from '../data/content';
@@ -14,6 +14,7 @@ const Gallery = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [trailVariant, setTrailVariant] = useState(1);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const spotlightRafRef = useRef(0);
 
   React.useEffect(() => {
     if (selectedImage) {
@@ -26,28 +27,35 @@ const Gallery = () => {
     };
   }, [selectedImage]);
 
-  const uniqueItems = Array.from(
-    new Map(galleryItems.map(item => [item.video || item.image, item])).values()
+  const uniqueItems = useMemo(
+    () => Array.from(new Map(galleryItems.map(item => [item.video || item.image, item])).values()),
+    []
   );
 
-  const filteredItems = activeCategory === 'All'
-    ? uniqueItems
-    : activeCategory === 'Videos'
-      ? uniqueItems.filter(item => item.type === 'video')
-      : uniqueItems.filter(item => item.category.toLowerCase() === activeCategory.toLowerCase());
+  const filteredItems = useMemo(() => {
+    if (activeCategory === 'All') return uniqueItems;
+    if (activeCategory === 'Videos') return uniqueItems.filter(item => item.type === 'video');
+    const target = activeCategory.toLowerCase();
+    return uniqueItems.filter(item => item.category.toLowerCase() === target);
+  }, [activeCategory, uniqueItems]);
 
-  const trailImages = Array.from(
-    new Set(filteredItems.map(item => item.image || item.poster).filter(Boolean))
+  const trailImages = useMemo(
+    () => Array.from(new Set(filteredItems.map(item => item.image || item.poster).filter(Boolean))),
+    [filteredItems]
   );
 
-  const handleCardMouseMove = (e) => {
+  const handleCardMouseMove = useCallback((e) => {
     const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    card.style.setProperty('--mouse-x', `${x}%`);
-    card.style.setProperty('--mouse-y', `${y}%`);
-  };
+    const { clientX, clientY } = e;
+    if (spotlightRafRef.current) cancelAnimationFrame(spotlightRafRef.current);
+    spotlightRafRef.current = requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--mouse-x', `${x}%`);
+      card.style.setProperty('--mouse-y', `${y}%`);
+    });
+  }, []);
 
   return (
     <section id="gallery" className="py-24 sm:py-32 bg-purple-950 text-slate-100 relative overflow-hidden bg-light-glow">
@@ -236,7 +244,7 @@ const Gallery = () => {
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload={item.poster ? 'none' : 'metadata'}
                         className="w-full h-72 sm:h-80 object-cover group-hover:scale-[1.06] transition-transform duration-700 brightness-90 group-hover:brightness-100 pointer-events-none"
                       />
                       <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
@@ -308,7 +316,7 @@ const Gallery = () => {
                           muted
                           loop
                           playsInline
-                          preload="metadata"
+                          preload={item.poster ? 'none' : 'metadata'}
                           className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 pointer-events-none"
                         />
                         <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
@@ -321,6 +329,10 @@ const Gallery = () => {
                       <img
                         src={item.image}
                         alt={`${item.title} - S.Kumar Light Decoration`}
+                        width={900}
+                        height={560}
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
                       />
                     )}
@@ -479,6 +491,9 @@ const Gallery = () => {
                     <img
                       src={selectedImage.image}
                       alt={selectedImage.title}
+                      width={900}
+                      height={600}
+                      decoding="async"
                       className="w-full h-full max-h-[75vh] object-contain"
                     />
                   )}
