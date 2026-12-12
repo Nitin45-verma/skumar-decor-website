@@ -1,4 +1,4 @@
-﻿// ── Local Gallery & Asset Imports ───────────────────────────────────────────
+// ── Local Gallery & Asset Imports ───────────────────────────────────────────
 import imgBanner from '../assets/banner.webp';
 import imgGallery1 from '../assets/gallery/gallery1.webp';
 import imgGallery2 from '../assets/gallery/gallery2.webp';
@@ -12,6 +12,10 @@ import imgDjReal from '../assets/gallery/dj_real.webp';
 import imgStageDecor from '../assets/gallery/stage_decoration.webp';
 import imgTapanEntry from '../assets/gallery/tapan_entry.webp';
 import videoTapanEntry from '../assets/gallery/tapan entry video.mp4';
+import videoWarmWhiteDecor from '../assets/gallery/worm white decoration.mp4';
+import videoFeatherWalkway from '../assets/gallery/video 1.mp4';
+import videoCouplePyroEntry from '../assets/gallery/vido 2.mp4';
+import videoTentCorridor from '../assets/gallery/vido 3.mp4';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const businessInfo = {
@@ -231,6 +235,39 @@ export const galleryItems = [
     video: videoTapanEntry,
     poster: imgTapanEntry,
     desc: "एल.ई.डी. फ्लावर ग्लास वॉकवे और ग्लोब लाइट्स के साथ भव्य एंट्री डेकोरेशन का लाइव वीडियो।"
+  },
+  {
+    id: 12,
+    title: "Warm White Villa & Star Light Illumination",
+    category: "Lighting",
+    type: "video",
+    video: videoWarmWhiteDecor,
+    desc: "वार्म व्हाइट स्ट्रिंग लाइट्स, कलर वॉश, स्काई बीम लाइट्स और छत पर स्टार एल.ई.डी. डेकोरेशन का लाइव वीडियो।"
+  },
+  {
+    id: 13,
+    title: "Illuminated Feather Arch Walkway & Royal Stage",
+    category: "Stage",
+    type: "video",
+    video: videoFeatherWalkway,
+    desc: "सफेद एल.ई.डी. फेदर आर्च, मिरर वॉकवे, फूलों की सजावट और शाही वेडिंग स्टेज सेटअप का लाइव वीडियो।"
+  },
+  {
+    id: 14,
+    title: "Grand Couple Entry with Cold Pyro & Flower Shower",
+    category: "Bride Entry",
+    type: "video",
+    video: videoCouplePyroEntry,
+    poster: imgTapanEntry,
+    desc: "एल.ई.डी. फ्लावर ग्लास वॉकवे पर कोल्ड पायरो स्पार्कलर्स, कन्फेटी और ड्रोन फ्लावर शॉवर के साथ शाही कपल एंट्री।"
+  },
+  {
+    id: 15,
+    title: "Royal Purple Tent Entrance & Chandelier Corridor",
+    category: "Tent",
+    type: "video",
+    video: videoTentCorridor,
+    desc: "पर्पल व क्रीम ड्रेप्स, गोल्डन क्रिस्टल झूमर, एल.ई.डी. जियोमेट्रिक पैनल और रेड कार्पेट एंट्री टनल डेकोरेशन।"
   }
 ];
 

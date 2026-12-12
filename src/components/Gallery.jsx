@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ZoomIn, Phone, Layers, LayoutGrid, Sparkles, ChevronDown, Play, Film } from 'lucide-react';
 import { galleryCategories, galleryItems, businessInfo } from '../data/content';
